@@ -1,0 +1,6 @@
+{
+  "name": "Alien Tool",
+  "description": "Landing page for Alien Tool with key generation instructions, Play Protect guidance, and Alien KG download.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

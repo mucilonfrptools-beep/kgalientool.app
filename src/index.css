@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Orbitron", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #05040c;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: #040309;
+    overflow-x: hidden;
+  }
+}
+
+.alien-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(168, 120, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(168, 120, 255, 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 85% 68% at 50% 18%, #000 0%, rgba(0, 0, 0, 0.55) 48%, transparent 88%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 68% at 50% 18%, #000 0%, rgba(0, 0, 0, 0.55) 48%, transparent 88%);
+}
+
+.alien-title-gradient {
+  background: linear-gradient(180deg, #e5d8fb 0%, #c8acef 52%, #b581ef 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.alien-card {
+  background: linear-gradient(180deg, rgba(22, 12, 36, 0.94) 0%, rgba(16, 9, 27, 0.96) 100%);
+  border: 1px solid rgba(118, 86, 158, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(196, 158, 245, 0.22),
+    0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.alien-btn-secondary {
+  background: linear-gradient(180deg, #1b112c 0%, #160d24 100%);
+  border: 1px solid #4c3762;
+  box-shadow: inset 0 1px 0 rgba(202, 168, 245, 0.08);
+  transition:
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.alien-btn-secondary:hover {
+  background: linear-gradient(180deg, #25173c 0%, #1e1231 100%);
+  border-color: #745598;
+  box-shadow:
+    inset 0 1px 0 rgba(212, 182, 250, 0.14),
+    0 6px 20px -8px rgba(165, 71, 255, 0.38);
+}
+
+.alien-btn-secondary:active {
+  transform: scale(0.99);
+}
+
+.alien-btn-primary {
+  background: linear-gradient(180deg, #b56eff 0%, #a547ff 48%, #be27d6 100%);
+  border: 1px solid rgba(214, 162, 255, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(242, 214, 255, 0.58),
+    0 10px 28px -6px rgba(173, 62, 248, 0.58),
+    0 0 18px rgba(165, 71, 255, 0.28);
+  transition:
+    filter 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.alien-btn-primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(248, 226, 255, 0.72),
+    0 14px 34px -6px rgba(182, 68, 252, 0.72),
+    0 0 24px rgba(175, 78, 255, 0.42);
+}
+
+.alien-btn-primary:active {
+  transform: translateY(0) scale(0.99);
+  filter: brightness(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alien-btn-secondary,
+  .alien-btn-primary {
+    transition: none;
+  }
+  .alien-btn-primary:hover,
+  .alien-btn-primary:active,
+  .alien-btn-secondary:active {
+    transform: none;
+  }
+}

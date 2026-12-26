@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "UserProfile": {
+      "description": "User account profile for Alien Tool",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 256, "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
+        "username": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "licenseKey": { "type": "string", "maxLength": 128 },
+        "credits": { "type": "number" }
+      },
+      "required": ["uid", "email", "username", "createdAt"]
+    },
+    "Order": {
+      "description": "User orders and credit top-ups",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "uid", "title", "amount", "status", "createdAt"]
+    },
+    "GeneratedKey": {
+      "description": "Generated unique license codes",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "keyCode": { "type": "string", "maxLength": 128 },
+        "cost": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "uid", "keyCode", "cost", "createdAt"]
+    }
+  },
+  "firestore": {
+    "schemaVersion": "v1",
+    "databases": {
+      "ai-studio-alientool-b30656eb-1e14-464f-9d8c-1b1e091ee3ed": {
+        "collections": {
+          "users": {
+            "schema": "UserProfile",
+            "access": "owner"
+          },
+          "orders": {
+            "schema": "Order",
+            "access": "owner"
+          },
+          "generatedKeys": {
+            "schema": "GeneratedKey",
+            "access": "owner"
+          }
+        }
+      }
+    }
+  }
+}
