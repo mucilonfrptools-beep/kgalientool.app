@@ -42,6 +42,7 @@ import {
   addDoc,
   updateDoc,
   increment,
+  onSnapshot,
 } from 'firebase/firestore';
 
 const PLAY_STORE_PROTECT_URL =
@@ -142,16 +143,22 @@ export default function App() {
 
   useEffect(() => {
     testConnection();
+    let unsubUser: (() => void) | undefined;
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setCurrentUser(user);
       if (user) {
         try {
           const userDocRef = doc(db, 'users', user.uid);
           const userDocSnap = await getDoc(userDocRef);
+          const isOwner = user.email?.toLowerCase() === OWNER_EMAIL;
           if (userDocSnap.exists()) {
-            setUserData(userDocSnap.data());
+            const data = userDocSnap.data();
+            if (!isOwner && data.credits !== 0) {
+              await updateDoc(userDocRef, { credits: 0 });
+              data.credits = 0;
+            }
+            setUserData(data);
           } else {
-            const isOwner = user.email?.toLowerCase() === OWNER_EMAIL;
             const profile = {
               uid: user.uid,
               email: user.email || '',
@@ -159,16 +166,25 @@ export default function App() {
               createdAt: new Date().toISOString(),
               licenseKey: isOwner ? 'ALIEN-OWNER-MASTER-KEY' : 'ALIEN-' + Math.random().toString(36).substring(2, 10).toUpperCase(),
               role: isOwner ? 'owner' : 'user',
-              credits: isOwner ? 99999 : 0, // Iniciar com 0 créditos, saldo cai somente após aprovação do Dono
+              credits: isOwner ? 99999 : 0,
             };
             await setDoc(userDocRef, profile);
             setUserData(profile);
           }
+
+          if (unsubUser) unsubUser();
+          unsubUser = onSnapshot(userDocRef, (docSnap) => {
+            if (docSnap.exists()) {
+              setUserData(docSnap.data());
+            }
+          });
+
           fetchUserData(user.uid, user.email?.toLowerCase() === OWNER_EMAIL);
         } catch (err) {
           console.error('Erro ao carregar perfil:', err);
         }
       } else {
+        if (unsubUser) unsubUser();
         setUserData(null);
         setOrders([]);
         setGeneratedKeys([]);
@@ -176,7 +192,10 @@ export default function App() {
       setInitializing(false);
       setActionLoading(false);
     });
-    return () => unsubscribe();
+    return () => {
+      unsubscribe();
+      if (unsubUser) unsubUser();
+    };
   }, []);
 
   const fetchUserData = async (uid: string, isOwner: boolean) => {
@@ -229,15 +248,10 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeModal]);
 
-  const handleOpenPlayProtect = () => {
+  const handleOpenPlayProtect = (e?: React.MouseEvent) => {
+    if (e) e.preventDefault();
     setPlayProtectDone(true);
-    const link = document.createElement('a');
-    link.href = PLAY_STORE_PROTECT_URL;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    window.location.href = PLAY_STORE_PROTECT_URL;
   };
 
   const handleOpenDownload = () => {
@@ -390,18 +404,24 @@ export default function App() {
           }
         }
 
-        const isOwner = emailTrim === OWNER_EMAIL;
-        const profile = {
-          uid: cred.user.uid,
-          email: emailTrim,
-          username: isOwner ? 'Dono (Mucilon)' : usernameInput.trim(),
-          createdAt: new Date().toISOString(),
-          licenseKey: isOwner ? 'ALIEN-OWNER-MASTER-KEY' : 'ALIEN-' + Math.random().toString(36).substring(2, 10).toUpperCase(),
-          role: isOwner ? 'owner' : 'user',
-          credits: isOwner ? 99999 : 0, // Conta nova inicia com 0 créditos até aprovação do Dono
-        };
-        await setDoc(doc(db, 'users', cred.user.uid), profile, { merge: true });
-        setUserData(profile);
+        const userDocRef = doc(db, 'users', cred.user.uid);
+        const userDocSnap = await getDoc(userDocRef);
+        if (userDocSnap.exists()) {
+          setUserData(userDocSnap.data());
+        } else {
+          const isOwner = emailTrim === OWNER_EMAIL;
+          const profile = {
+            uid: cred.user.uid,
+            email: emailTrim,
+            username: isOwner ? 'Dono (Mucilon)' : usernameInput.trim(),
+            createdAt: new Date().toISOString(),
+            licenseKey: isOwner ? 'ALIEN-OWNER-MASTER-KEY' : 'ALIEN-' + Math.random().toString(36).substring(2, 10).toUpperCase(),
+            role: isOwner ? 'owner' : 'user',
+            credits: isOwner ? 99999 : 0,
+          };
+          await setDoc(userDocRef, profile);
+          setUserData(profile);
+        }
         setActiveModal(null);
       } else {
         if (!emailTrim || !passwordInput.trim()) {
